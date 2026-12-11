@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +15,7 @@
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="h-full font-sans text-slate-800 antialiased">
     <div class="flex min-h-screen">
         <!-- Sidebar Partial -->
@@ -39,7 +41,7 @@
 
     <!-- Toggle Script for Mobile Sidebar -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const sidebar = document.getElementById('sidebar');
             const toggleBtn = document.getElementById('sidebar-toggle');
             const closeBtn = document.getElementById('sidebar-close');
@@ -60,5 +62,39 @@
             if (overlay) overlay.addEventListener('click', closeSidebar);
         });
     </script>
+
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Script Konfirmasi Hapus Menggunakan SweetAlert2 -->
+    <script>
+        function confirmDelete(event, judul) {
+            event.preventDefault(); // Tahan form agar tidak langsung submit
+
+            Swal.fire({
+                title: 'Hapus Survei Ini?',
+                text: `Survei "${judul}" akan dihapus permanen dari sistem.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48', // Warna merah rose modern
+                cancelButtonColor: '#64748b', // Warna slate lembut
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-3xl border border-slate-100 shadow-xl',
+                    confirmButton: 'rounded-2xl px-5 py-2.5 text-sm font-bold shadow-md',
+                    cancelButton: 'rounded-2xl px-5 py-2.5 text-sm font-bold shadow-md'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Jika user klik "Ya, Hapus!", submit form-nya
+                    event.target.submit();
+                }
+            });
+        }
+    </script>
+
+
 </body>
+
 </html>

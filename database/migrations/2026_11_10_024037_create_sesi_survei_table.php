@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('kategori', function (Blueprint $table) {
+        Schema::create('sesi_survei', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_kategori', 225);
+            $table->foreignId('survei_id')->constrained('survei')->onDelete('cascade');
+            $table->foreignId('siswa_id')->constrained('siswa')->onDelete('cascade');
+            $table->enum('status_pengerjaan', ['not_visited', 'in_progress', 'completed'])->default('not_visited');
             $table->timestamps();
         });
     }
@@ -23,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('kategori');
+        Schema::dropIfExists('sesi_survei');
     }
 };

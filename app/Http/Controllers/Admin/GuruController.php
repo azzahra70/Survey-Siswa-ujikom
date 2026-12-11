@@ -14,68 +14,88 @@ class GuruController extends Controller
 {
     public function index()
     {
-        $gurus = Guru::with(['user', 'kelas'])->latest()->paginate(10);
-        return view('pages.admin.guru.index', compact('gurus'));
+        $guru = Guru::with(['user', 'kelas'])->latest()->paginate(5);
+        return view('pages.admin.guru.index', compact('guru'));
     }
 
     public function create()
     {
-        $kelases = Kelas::all();
+        // Ambil ID kelas yang sudah memiliki wali kelas agar tidak bisa dipilih ganda
+        $kelasSudahAdaWali = Guru::whereNotNull('kelas_id')->pluck('kelas_id')->toArray();
+        $kelases = Kelas::whereNotIn('id', $kelasSudahAdaWali)->get();
+
         return view('pages.admin.guru.create', compact('kelases'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'name'              => 'required|string|max:255',
-            'email'             => 'required|string|email|max:255|unique:users,email',
-            'password'          => 'required|string|min:8',
-            'nip'               => 'required|string|max:50|unique:guru,nip',
-            'status_wali_kelas' => 'required|boolean',
-            'kelas_id'          => 'nullable|required_if:status_wali_kelas,1|exists:kelas,id',
+            'name'     => 'required|string|max:255',
+            'nip'      => 'required|string|unique:guru,nip',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+            'kelas_id' => 'required|exists:kelas,id|unique:guru,kelas_id', // Diubah dari kelases ke kelas
+        ], [
+            'nip.unique'      => 'NIP ini sudah terdaftar oleh guru lain.',
+            'email.unique'    => 'Alamat email ini sudah digunakan.',
+            'kelas_id.unique' => 'Kelas ini sudah memiliki wali kelas.',
+            'kelas_id.exists' => 'Pilihan kelas tidak valid.',
         ]);
 
-        DB::transaction(function () use ($request) {
-            // 1. Buat Akun User Guru
+        DB::beginTransaction();
+        try {
             $user = User::create([
-                'name'     => $request->name,
-                'email'    => $request->email,
-                'password' => Hash::make($request->password),
-                'role'     => 'guru',
+                'name'          => $request->name,
+                'email'         => $request->email,
+                'password'      => Hash::make($request->password),
+                'password_teks' => $request->password,
+                'role'          => 'wali kelas',
             ]);
 
-            // 2. Buat Data Guru
             Guru::create([
-                'user_id'           => $user->id,
-                'nip'               => $request->nip,
-                'status_wali_kelas' => $request->status_wali_kelas,
-                'kelas_id'          => $request->status_wali_kelas ? $request->kelas_id : null,
+                'user_id'  => $user->id,
+                'nip'      => $request->nip,
+                'kelas_id' => $request->kelas_id,
             ]);
-        });
 
-        return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil ditambahkan.');
+            DB::commit();
+            return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
+        }
     }
 
-    public function edit(Guru $guru)
+    public function edit($id)
     {
-        $guru->load(['user', 'kelas']);
-        $kelases = Kelas::all();
+        $guru = Guru::with('user')->findOrFail($id);
+
+        $kelasSudahAdaWali = Guru::whereNotNull('kelas_id')->where('id', '!=', $guru->id)->pluck('kelas_id')->toArray();
+        $kelases = Kelas::whereNotIn('id', $kelasSudahAdaWali)->get();
+
         return view('pages.admin.guru.edit', compact('guru', 'kelases'));
     }
 
-    public function update(Request $request, Guru $guru)
+    public function update(Request $request, $id)
     {
+        $guru = Guru::findOrFail($id);
+
         $request->validate([
-            'name'              => 'required|string|max:255',
-            'email'             => 'required|string|email|max:255|unique:users,email,' . $guru->user_id,
-            'password'          => 'nullable|string|min:8',
-            'nip'               => 'required|string|max:50|unique:guru,nip,' . $guru->id,
-            'status_wali_kelas' => 'required|boolean',
-            'kelas_id'          => 'nullable|required_if:status_wali_kelas,1|exists:kelas,id',
+            'name'     => 'required|string|max:255',
+            'nip'      => 'required|string|unique:guru,nip,' . $guru->id,
+            'email'    => 'required|email|unique:users,email,' . $guru->user_id,
+            'password' => 'nullable|string|min:8',
+            'kelas_id' => 'required|exists:kelas,id|unique:guru,kelas_id,' . $guru->id, // Diubah dari kelases ke kelas
+        ], [
+            'nip.unique'      => 'NIP ini sudah terdaftar.',
+            'email.unique'    => 'Email ini sudah digunakan.',
+            'kelas_id.unique' => 'Kelas ini sudah memiliki wali kelas lain.',
+            'kelas_id.exists' => 'Pilihan kelas tidak valid.',
         ]);
 
-        DB::transaction(function () use ($request, $guru) {
-            // 1. Update Data User
+        DB::beginTransaction();
+        try {
+            $user = User::findOrFail($guru->user_id);
             $userData = [
                 'name'  => $request->name,
                 'email' => $request->email,
@@ -83,28 +103,47 @@ class GuruController extends Controller
 
             if ($request->filled('password')) {
                 $userData['password'] = Hash::make($request->password);
+                $userData['password_teks'] = $request->password;
             }
 
-            $guru->user->update($userData);
+            $user->update($userData);
 
-            // 2. Update Data Guru
             $guru->update([
-                'nip'               => $request->nip,
-                'status_wali_kelas' => $request->status_wali_kelas,
-                'kelas_id'          => $request->status_wali_kelas ? $request->kelas_id : null,
+                'nip'      => $request->nip,
+                'kelas_id' => $request->kelas_id,
             ]);
-        });
 
-        return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil diperbarui.');
+            DB::commit();
+            return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil diperbarui.');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
+        }
     }
 
-    public function destroy(Guru $guru)
+    public function destroy($id)
     {
-        DB::transaction(function () use ($guru) {
-            // Hapus akun User (Otomatis menghapus data Guru karena cascade delete)
-            $guru->user->delete();
-        });
+        DB::beginTransaction();
+        try {
+            $guru = Guru::findOrFail($id);
+            $user = User::find($guru->user_id);
 
-        return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil dihapus.');
+            $guru->delete();
+            if ($user) {
+                $user->delete();
+            }
+
+            DB::commit();
+            return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil dihapus.');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Gagal menghapus data.');
+        }
+    }
+
+    public function show($id)
+    {
+        $guru = Guru::with(['user', 'kelas'])->findOrFail($id);
+        return view('pages.admin.guru.show', compact('guru'));
     }
 }

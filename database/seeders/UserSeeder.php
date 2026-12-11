@@ -21,26 +21,5 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Siswa (Contoh)
-        User::updateOrCreate(
-            ['email' => 'siswa@gmail.com'],
-            [
-                'name' => 'Budi Santoso',
-                'password' => Hash::make('password123'),
-                'role' => 'siswa',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        // Guru (Contoh)
-        User::updateOrCreate(
-            ['email' => 'guru@gmail.com'],
-            [
-                'name' => 'Pak Guru',
-                'password' => Hash::make('password123'),
-                'role' => 'guru',
-                'email_verified_at' => now(),
-            ]
-        );
     }
 }

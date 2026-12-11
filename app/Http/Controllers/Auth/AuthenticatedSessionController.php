@@ -35,7 +35,7 @@ class AuthenticatedSessionController extends Controller
         return redirect()->intended(route('admin.dashboard', absolute: false));
     } elseif ($role === 'siswa') {
         return redirect()->intended(route('siswa.dashboard', absolute: false));
-    } elseif ($role === 'guru') {
+    } elseif ($role === 'wali kelas') {
         return redirect()->intended(route('guru.dashboard', absolute: false));
     }
 

@@ -15,6 +15,7 @@ class Siswa extends Model
         'user_id',
         'kelas_id',
         'nisn',
+        'status',
     ];
 
     // Relasi ke User
@@ -27,5 +28,20 @@ class Siswa extends Model
     public function kelas()
     {
         return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
+    public function sesiSurveis()
+    {
+        return $this->hasMany(SesiSurvei::class, 'siswa_id');
+    }
+
+    public function respons()
+    {
+        return $this->hasMany(Respons::class, 'siswa_id');
+    }
+
+    public function pengingatSurveis()
+    {
+        return $this->hasMany(PengingatSurvei::class, 'siswa_id');
     }
 }

@@ -4,75 +4,148 @@
 @section('header_title', 'Tambah Siswa Baru')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold text-slate-800">Form Tambah Siswa</h2>
-        <a href="{{ route('admin.siswa.index') }}" class="text-sm font-medium text-slate-500 hover:text-slate-700">
-            &larr; Kembali
-        </a>
+<div class="max-w-2xl mx-auto space-y-6 pb-16 font-sans antialiased text-slate-600 animate-fade-in">
+    
+    <!-- Notifikasi Flash Error -->
+    @if(session('error'))
+        <div class="relative overflow-hidden rounded-3xl border border-rose-200/80 bg-rose-50/90 backdrop-blur-md p-4 text-xs sm:text-sm text-rose-900 font-medium shadow-2xs flex items-center gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Perhatian</p>
+                <p class="text-xs sm:text-sm font-semibold text-rose-900 mt-0.5">{{ session('error') }}</p>
+            </div>
+        </div>
+    @endif
+
+    <!-- Header Bersih & Elegan -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-[11px] font-bold tracking-wider text-indigo-600 border border-indigo-100 uppercase">
+                Manajemen Akademik
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                Form Tambah Siswa
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 font-normal leading-relaxed">
+                Tambahkan data siswa baru beserta informasi kelas dan status keaktifannya ke dalam sistem.
+            </p>
+        </div>
+        
+        <div>
+            <a href="{{ route('admin.siswa.index') }}" class="group inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 hover:text-indigo-600 transition-all border border-slate-200/80 shadow-2xs">
+                <span>&larr;</span> Kembali
+            </a>
+        </div>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <!-- Card Utama Form -->
+    <div class="overflow-hidden rounded-3xl border border-slate-100 bg-white p-8 sm:p-10 shadow-2xs">
         <form action="{{ route('admin.siswa.store') }}" method="POST" class="space-y-5">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <!-- Nama Siswa -->
-                <div>
-                    <label for="name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
-                    <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Ahmad Rizky" required 
-                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
-                    @error('name')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                <div class="space-y-1.5">
+                    <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Nama Lengkap <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Contoh: Ahmad Rizky" required
+                           class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10 @error('name') border-rose-500 @enderror" />
+                    @error('name')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- NISN -->
-                <div>
-                    <label for="nisn" class="block text-sm font-semibold text-slate-700 mb-1.5">NISN</label>
-                    <input type="text" name="nisn" id="nisn" value="{{ old('nisn') }}" placeholder="0051234567" required 
-                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
-                    @error('nisn')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                <div class="space-y-1.5">
+                    <label for="nisn" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        NISN <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="nisn" id="nisn" value="{{ old('nisn') }}" placeholder="Contoh: 0051234567" required
+                           class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10 @error('nisn') border-rose-500 @enderror" />
+                    @error('nisn')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Email -->
-                <div>
-                    <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Alamat Email</label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="siswa@sekolah.sch.id" required 
-                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
-                    @error('email')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                <div class="space-y-1.5">
+                    <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Alamat Email <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="Contoh: siswa@sekolah.sch.id" required
+                           class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10 @error('email') border-rose-500 @enderror" />
+                    @error('email')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Password -->
-                <div>
-                    <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi Akun</label>
-                    <input type="password" name="password" id="password" placeholder="Minimal 8 karakter" required 
-                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
-                    @error('password')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                <div class="space-y-1.5">
+                    <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Kata Sandi Akun <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="password" name="password" id="password" placeholder="Minimal 8 karakter" required
+                           class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10 @error('password') border-rose-500 @enderror" />
+                    @error('password')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 
-            <!-- Pilih Kelas -->
-            <div class="border-t border-slate-100 pt-4">
-                <label for="kelas_id" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
-                <select name="kelas_id" id="kelas_id" required 
-                        class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
-                    <option value="">-- Pilih Kelas --</option>
-                    @foreach($kelases as $k)
-                        <option value="{{ $k->id }}" {{ old('kelas_id') == $k->id ? 'selected' : '' }}>
-                            {{ $k->nama_kelas }} (Tahun Ajaran {{ $k->tahun_ajaran }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('kelas_id')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+            <!-- Pilih Kelas & Status Siswa -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-2 border-t border-slate-100">
+                <!-- Pilih Kelas -->
+                <div class="space-y-1.5">
+                    <label for="kelas_id" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Kelas <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative rounded-2xl shadow-2xs">
+                        <select name="kelas_id" id="kelas_id" required
+                                class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10 @error('kelas_id') border-rose-500 @enderror">
+                            <option value="">-- Pilih Kelas --</option>
+                            @foreach($kelases as $k)
+                            <option value="{{ $k->id }}" {{ old('kelas_id') == $k->id ? 'selected' : '' }}>
+                                {{ $k->nama_kelas }} ({{ $k->tahun_ajaran }})
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('kelas_id')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Status Siswa -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Status Siswa <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative rounded-2xl shadow-2xs">
+                        <select name="status" required
+                                class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 text-xs sm:text-sm text-slate-800 font-semibold outline-none transition-all duration-200 focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-600/10">
+                            <option value="aktif" {{ old('status', 'aktif') == 'aktif' ? 'selected' : '' }}>Aktif</option>
+                            <option value="non-aktif" {{ old('status') == 'non-aktif' ? 'selected' : '' }}>Non-Aktif</option>
+                        </select>
+                    </div>
+                    @error('status')
+                        <p class="text-xs font-semibold text-rose-500 mt-1 pl-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
-            <!-- Submit Button -->
-            <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <a href="{{ route('admin.siswa.index') }}" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
-                    Batal
-                </a>
-                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-700 transition">
+            <!-- Tombol Aksi -->
+            <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
+                <button type="submit" class="flex-1 sm:flex-none rounded-2xl bg-indigo-600 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700 active:scale-[0.98] transition-all duration-200 cursor-pointer">
                     Simpan Data Siswa
                 </button>
+                <a href="{{ route('admin.siswa.index') }}" class="flex-1 sm:flex-none text-center rounded-2xl bg-slate-100 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-200 active:scale-[0.98] transition-all duration-200">
+                    Batal
+                </a>
             </div>
         </form>
     </div>

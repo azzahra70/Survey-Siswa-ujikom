@@ -1,89 +1,94 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Kelas')
-@section('header_title', 'Kelola Data Kelas')
+@section('title', 'Manajemen Kelas')
+@section('header_title', 'Data Kelas')
 
 @section('content')
-<div class="space-y-6">
-    <!-- Action Header -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+<div class="max-w-6xl mx-auto space-y-6 pb-12 font-sans antialiased text-slate-600">
+    
+    <!-- Header Halaman & Tombol Tambah -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h2 class="text-xl font-bold text-slate-800">Daftar Kelas</h2>
-            <p class="text-sm text-slate-500">Kelola seluruh data kelas dan tahun ajaran aktif</p>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Kelas</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Kelola data kelas, tahun ajaran, serta relasi siswa dan wali kelas.</p>
         </div>
-        <a href="{{ route('admin.kelas.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-700 transition">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Tambah Kelas
-        </a>
+        <div>
+            <a href="{{ route('admin.kelas.create') }}" class="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 active:scale-95 transition">
+                <span>+</span> Tambah Kelas Baru
+            </a>
+        </div>
     </div>
 
-    <!-- Alert Success -->
+    <!-- Notifikasi Flash Message (Sukses & Error) dengan Desain Dipercantik -->
     @if(session('success'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700 text-sm font-medium">
-            {{ session('success') }}
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 shadow-sm animate-fade-in">
+            <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white font-black text-xs shadow-md shadow-emerald-500/30">✓</span>
+                <p class="text-xs sm:text-sm font-bold">{{ session('success') }}</p>
+            </div>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Berhasil</span>
         </div>
     @endif
 
-    <!-- Table Container -->
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    @if(session('error'))
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-900 shadow-sm animate-shake">
+            <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white font-black text-xs shadow-md shadow-rose-500/30">⚠️</span>
+                <p class="text-xs sm:text-sm font-bold">{{ session('error') }}</p>
+            </div>
+            <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">Gagal Dihapus</span>
+        </div>
+    @endif
+
+    <!-- Tabel Data Kelas -->
+    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-600">
-                <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
-                    <tr>
-                        <th class="px-6 py-4">No</th>
-                        <th class="px-6 py-4">Nama Kelas</th>
-                        <th class="px-6 py-4">Tahun Ajaran</th>
-                        <th class="px-6 py-4 text-center">Aksi</th>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-200/80 text-[11px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/70">
+                        <th class="py-3.5 px-4 rounded-l-2xl">No</th>
+                        <th class="py-3.5 px-4">Nama Kelas</th>
+                        <th class="py-3.5 px-4">Tahun Ajaran</th>
+                        <th class="py-3.5 px-4 text-center rounded-r-2xl">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($kelases as $index => $item)
-                        <tr class="hover:bg-slate-50/50 transition">
-                            <td class="px-6 py-4 font-medium text-slate-800">
-                                {{ $kelases->firstItem() + $index }}
-                            </td>
-                            <td class="px-6 py-4 font-semibold text-slate-800">
-                                {{ $item->nama_kelas }}
-                            </td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 border border-slate-200">
-                                    {{ $item->tahun_ajaran }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-center">
-                                <div class="flex items-center justify-center gap-2">
-                                    <a href="{{ route('admin.kelas.edit', $item->id) }}" class="rounded-lg p-2 text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                        </svg>
-                                    </a>
-                                    <form action="{{ route('admin.kelas.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kelas ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="rounded-lg p-2 text-rose-600 hover:bg-rose-50 transition" title="Hapus">
-                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                            </svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700 font-medium">
+                    @forelse($kelases as $index => $kelas)
+                    <tr class="hover:bg-slate-50/80 transition group">
+                        <td class="py-4 px-4 text-slate-400 font-bold">{{ $kelases->firstItem() + $index }}</td>
+                        <td class="py-4 px-4 font-extrabold text-slate-900">{{ $kelas->nama_kelas }}</td>
+                        <td class="py-4 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
+                                 {{ $kelas->tahun_ajaran }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-center space-x-2">
+                            <a href="{{ route('admin.kelas.edit', $kelas->id) }}" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs border border-amber-200/80 hover:bg-amber-100 active:scale-95 transition">
+                                Edit
+                            </a>
+                            <!-- Menggunakan fungsi global confirmDelete(event, judul) yang sudah ada di layouts/admin.blade.php -->
+                            <form action="{{ route('admin.kelas.destroy', $kelas->id) }}" method="POST" class="inline" onsubmit="confirmDelete(event, '{{ $kelas->nama_kelas }}')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200/80 hover:bg-rose-100 active:scale-95 transition">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="4" class="px-6 py-8 text-center text-slate-400">
-                                Belum ada data kelas.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="4" class="py-14 text-center text-slate-400 font-semibold text-sm">
+                            Belum ada data kelas yang tersedia.
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
         <!-- Pagination -->
-        <div class="p-4 border-t border-slate-100">
+        <div class="pt-2">
             {{ $kelases->links() }}
         </div>
     </div>
